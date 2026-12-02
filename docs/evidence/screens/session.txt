@@ -1,0 +1,87 @@
+$ docker compose up -d --wait 2>&1 | tail -n 5
+ Container lightkeeper-briefing-1  Waiting
+ Container lightkeeper-journal-1  Healthy
+ Container lightkeeper-briefing-1  Healthy
+ Container lightkeeper-catalog-1  Healthy
+ Container lightkeeper-db-1  Healthy
+
+$ docker compose ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'
+SERVICE    STATUS                        PORTS
+briefing   Up About a minute (healthy)   127.0.0.1:8186->8080/tcp
+catalog    Up About a minute (healthy)   127.0.0.1:8184->8080/tcp
+db         Up About a minute (healthy)   5432/tcp
+journal    Up About a minute (healthy)   127.0.0.1:8185->8080/tcp
+
+
+$ CARD=http://localhost:8184/api/v1/equipment
+
+$ VIEW=http://localhost:8186/api/v1/briefings
+
+$ curl -sS -w "\nHTTP %{http_code}\n" --json @examples/flashlight.json "$CARD"
+{"id":"b2b98c75-c433-412b-a535-9c60f2ce9d0a","kind":"flashlight","name":"Походный фонарь","model":"Trail-01","powerType":"18650","capacityMah":null,"status":"needs_service"}
+HTTP 201
+
+$ curl -fsS "$VIEW/$id" | jq .
+{
+  "equipmentId": "b2b98c75-c433-412b-a535-9c60f2ce9d0a",
+  "name": "Походный фонарь",
+  "status": "needs_service",
+  "readyForTrip": false,
+  "lastInspection": null
+}
+
+
+$ JOURNAL=http://localhost:8185/api/v1/equipment
+
+$ CARD=http://localhost:8184/api/v1/equipment
+
+$ curl -sS -w "\nHTTP %{http_code}\n" --json @examples/inspection.json "$JOURNAL/$id/maintenance"
+{"id":"5d6a8ac4-a964-4bd5-a8fb-aebfed8d969f","equipmentId":"b2b98c75-c433-412b-a535-9c60f2ce9d0a","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}
+HTTP 201
+
+$ curl -sS -w "\nHTTP %{http_code}\n" -X PATCH --json @examples/ready.json "$CARD/$id"
+{"id":"b2b98c75-c433-412b-a535-9c60f2ce9d0a","kind":"flashlight","name":"Походный фонарь","model":"Trail-01","powerType":"18650","capacityMah":null,"status":"ready"}
+HTTP 200
+
+
+$ curl -fsS "http://localhost:8186/api/v1/briefings/$id" | jq .
+{
+  "equipmentId": "b2b98c75-c433-412b-a535-9c60f2ce9d0a",
+  "name": "Походный фонарь",
+  "status": "ready",
+  "readyForTrip": true,
+  "lastInspection": {
+    "id": "5d6a8ac4-a964-4bd5-a8fb-aebfed8d969f",
+    "equipmentId": "b2b98c75-c433-412b-a535-9c60f2ce9d0a",
+    "performedOn": "2026-11-25",
+    "operation": "Проверка перед выходом",
+    "note": "Свет ровный, кнопка работает"
+  }
+}
+
+$ docker compose logs --no-log-prefix --tail=3 briefing
+GET http://catalog:8080/api/v1/equipment/b2b98c75-c433-412b-a535-9c60f2ce9d0a -> 200
+GET http://journal:8080/api/v1/equipment/b2b98c75-c433-412b-a535-9c60f2ce9d0a/maintenance -> 200
+GET /api/v1/briefings/b2b98c75-c433-412b-a535-9c60f2ce9d0a -> 200
+
+
+$ docker compose down 2>&1 | tail -n 2
+ Network lightkeeper_workshop  Removing
+ Network lightkeeper_workshop  Removed
+
+$ docker compose up -d --wait 2>&1 | tail -n 4
+ Container lightkeeper-catalog-1  Healthy
+ Container lightkeeper-journal-1  Healthy
+ Container lightkeeper-db-1  Healthy
+ Container lightkeeper-briefing-1  Healthy
+
+$ curl -fsS "http://localhost:8186/api/v1/briefings/$id" | jq -c "{equipmentId,readyForTrip,inspection:.lastInspection.id}"
+{"equipmentId":"b2b98c75-c433-412b-a535-9c60f2ce9d0a","readyForTrip":true,"inspection":"5d6a8ac4-a964-4bd5-a8fb-aebfed8d969f"}
+
+$ docker compose exec -T db psql -U keeper -d lightkeeper -Atc "SELECT id, model, status FROM equipment WHERE id='$id'"
+b2b98c75-c433-412b-a535-9c60f2ce9d0a|Trail-01|ready
+
+$ docker volume ls --filter name=lightkeeper_db_data
+DRIVER    VOLUME NAME
+local     lightkeeper_db_data
+

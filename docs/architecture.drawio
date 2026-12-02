@@ -1,0 +1,231 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="C1 — Context" id="C1">
+    <mxGraphModel dx="1000" dy="620" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1000" pageHeight="620">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tag" parent="1" vertex="1" value="C1  /  CONTEXT" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=14;fontColor=#176c70;fontStyle=1;">
+          <mxGeometry as="geometry" x="35" y="27" width="920" height="20" />
+        </mxCell>
+        <mxCell id="title" parent="1" vertex="1" value="Кто пользуется LightKeeper" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=29;fontColor=#192e43;fontStyle=1;">
+          <mxGeometry as="geometry" x="35" y="52" width="935" height="44" />
+        </mxCell>
+        <mxCell id="owner" parent="1" vertex="1" value="&lt;b&gt;Владелец снаряжения&lt;/b&gt;&lt;br/&gt;[Человек]&lt;br/&gt;&lt;br/&gt;Готовит фонари и аккумуляторы&lt;br/&gt;к ночному выходу." style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#f7eddc;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="75" y="215" width="250" height="142" />
+        </mxCell>
+        <mxCell id="system" parent="1" vertex="1" value="&lt;b&gt;LightKeeper&lt;/b&gt;&lt;br/&gt;[Программная система]&lt;br/&gt;&lt;br/&gt;Хранит карточки и историю осмотров.&lt;br/&gt;Показывает готовность выбранной вещи." style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#e5f1f1;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="605" y="195" width="315" height="182" />
+        </mxCell>
+        <mxCell id="use" parent="1" edge="1" source="owner" target="system" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="rel1" parent="1" vertex="1" value="Вносит оборудование и осмотры," style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Noto Sans;fontSize=13;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="331" y="244" width="268" height="22" />
+        </mxCell>
+        <mxCell id="rel2" parent="1" vertex="1" value="смотрит готовность" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Noto Sans;fontSize=13;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="331" y="266" width="268" height="18" />
+        </mxCell>
+        <mxCell id="footer" parent="1" vertex="1" value="Граница системы охватывает каталог, журнал и сводку. Внешних информационных систем в сценарии нет." style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=13;fontColor=#536675;fontStyle=0;">
+          <mxGeometry as="geometry" x="35" y="568" width="940" height="28" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="C2 — Container" id="C2">
+    <mxGraphModel dx="1000" dy="620" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1000" pageHeight="620">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tag" parent="1" vertex="1" value="C2  /  CONTAINER" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=14;fontColor=#176c70;fontStyle=1;">
+          <mxGeometry as="geometry" x="35" y="27" width="920" height="20" />
+        </mxCell>
+        <mxCell id="title" parent="1" vertex="1" value="Как сервисы обмениваются данными" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=29;fontColor=#192e43;fontStyle=1;">
+          <mxGeometry as="geometry" x="35" y="52" width="935" height="44" />
+        </mxCell>
+        <mxCell id="sys" parent="1" vertex="1" value="" style="rounded=1;dashed=1;arcSize=4;fillColor=none;strokeColor=#8ea2ac;">
+          <mxGeometry as="geometry" x="226" y="108" width="744" height="438" />
+        </mxCell>
+        <mxCell id="sysLabel" parent="1" vertex="1" value="LightKeeper  ·  сеть Docker Compose «workshop»" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=13;fontColor=#536675;fontStyle=1;">
+          <mxGeometry as="geometry" x="240" y="116" width="720" height="20" />
+        </mxCell>
+        <mxCell id="owner" parent="1" vertex="1" value="&lt;b&gt;Владелец&lt;/b&gt;&lt;br/&gt;[Человек]&lt;br/&gt;&lt;br/&gt;Работает через curl." style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#f7eddc;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="30" y="270" width="163" height="100" />
+        </mxCell>
+        <mxCell id="brief" parent="1" vertex="1" value="&lt;b&gt;briefing&lt;/b&gt;&lt;br/&gt;[Java 21 · HTTP]&lt;br/&gt;&lt;br/&gt;Сводка готовности" style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#e5f1f1;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="257" y="270" width="175" height="100" />
+        </mxCell>
+        <mxCell id="cat" parent="1" vertex="1" value="&lt;b&gt;catalog&lt;/b&gt;&lt;br/&gt;[Java 21 · HTTP]&lt;br/&gt;&lt;br/&gt;Карточки и состояния" style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#e5f1f1;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="503" y="159" width="192" height="103" />
+        </mxCell>
+        <mxCell id="journal" parent="1" vertex="1" value="&lt;b&gt;journal&lt;/b&gt;&lt;br/&gt;[Java 21 · HTTP]&lt;br/&gt;&lt;br/&gt;История осмотров" style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#e5f1f1;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="503" y="393" width="192" height="103" />
+        </mxCell>
+        <mxCell id="db" parent="1" vertex="1" value="&lt;b&gt;db&lt;/b&gt;&lt;br/&gt;[PostgreSQL 16]&lt;br/&gt;&lt;br/&gt;Две таблицы.&lt;br/&gt;Том db_data." style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#e6efdf;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="788" y="262" width="156" height="120" />
+        </mxCell>
+        <mxCell id="oc" parent="1" edge="1" source="owner" target="cat" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=0.5;exitY=0;entryX=0;entryY=0.32;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="111.5" y="192" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="oj" parent="1" edge="1" source="owner" target="journal" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=0.5;exitY=1;entryX=0;entryY=0.66;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="111.5" y="461" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ob" parent="1" edge="1" source="owner" target="brief" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="bc" parent="1" edge="1" source="brief" target="cat" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=1;exitY=0.32;entryX=0;entryY=0.75;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="465" y="302" />
+              <mxPoint x="465" y="236.25" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="bj" parent="1" edge="1" source="brief" target="journal" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=1;exitY=0.7;entryX=0;entryY=0.28;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="465" y="340" />
+              <mxPoint x="465" y="421.84" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cd" parent="1" edge="1" source="cat" target="db" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=1;exitY=0.5;entryX=0.5;entryY=0;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="866" y="210.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jd" parent="1" edge="1" source="journal" target="db" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=1;exitY=0.5;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="866" y="444.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="toc" parent="1" vertex="1" value="HTTP · 8184" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="135" y="164" width="145" height="21" />
+        </mxCell>
+        <mxCell id="toj" parent="1" vertex="1" value="HTTP · 8185" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="135" y="433" width="145" height="21" />
+        </mxCell>
+        <mxCell id="tob" parent="1" vertex="1" value="8186" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="197" y="293" width="145" height="21" />
+        </mxCell>
+        <mxCell id="tbc" parent="1" vertex="1" value="HTTP · карточка" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="355" y="217" width="145" height="21" />
+        </mxCell>
+        <mxCell id="tbj" parent="1" vertex="1" value="HTTP · история" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="359" y="424" width="145" height="21" />
+        </mxCell>
+        <mxCell id="tcd" parent="1" vertex="1" value="SQL · JDBC" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="712" y="184" width="145" height="21" />
+        </mxCell>
+        <mxCell id="tjd" parent="1" vertex="1" value="SQL · JDBC" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="712" y="416" width="145" height="21" />
+        </mxCell>
+        <mxCell id="footer" parent="1" vertex="1" value="Для клиента опубликованы три HTTP-порта на localhost. Внутри сети сервисы используют порт 8080, база — 5432." style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=13;fontColor=#536675;fontStyle=0;">
+          <mxGeometry as="geometry" x="35" y="568" width="940" height="28" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="C3 — Component" id="C3">
+    <mxGraphModel dx="1000" dy="620" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1000" pageHeight="620">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tag" parent="1" vertex="1" value="C3  /  COMPONENT" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=14;fontColor=#176c70;fontStyle=1;">
+          <mxGeometry as="geometry" x="35" y="27" width="920" height="20" />
+        </mxCell>
+        <mxCell id="title" parent="1" vertex="1" value="Как briefing собирает сводку" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=29;fontColor=#192e43;fontStyle=1;">
+          <mxGeometry as="geometry" x="35" y="52" width="935" height="44" />
+        </mxCell>
+        <mxCell id="service" parent="1" vertex="1" value="" style="rounded=1;dashed=1;arcSize=4;fillColor=none;strokeColor=#8ea2ac;">
+          <mxGeometry as="geometry" x="203" y="118" width="534" height="400" />
+        </mxCell>
+        <mxCell id="serviceLabel" parent="1" vertex="1" value="Контейнер briefing  ·  Java 21" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=13;fontColor=#536675;fontStyle=1;">
+          <mxGeometry as="geometry" x="217" y="126" width="510" height="20" />
+        </mxCell>
+        <mxCell id="owner" parent="1" vertex="1" value="&lt;b&gt;Владелец&lt;/b&gt;&lt;br/&gt;[Человек]&lt;br/&gt;&lt;br/&gt;Запрос сводки" style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#f7eddc;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="26" y="244" width="138" height="88" />
+        </mxCell>
+        <mxCell id="handler" parent="1" vertex="1" value="&lt;b&gt;HTTP-обработчик&lt;/b&gt;&lt;br/&gt;[Компонент · Briefing]&lt;br/&gt;&lt;br/&gt;Проверяет путь и UUID,&lt;br/&gt;возвращает JSON." style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#e5f1f1;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="225" y="226" width="194" height="106" />
+        </mxCell>
+        <mxCell id="client" parent="1" vertex="1" value="&lt;b&gt;ServiceClient&lt;/b&gt;&lt;br/&gt;[Компонент · Java]&lt;br/&gt;&lt;br/&gt;Читает данные по HTTP,&lt;br/&gt;обрабатывает ошибки." style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#e5f1f1;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="494" y="168" width="210" height="105" />
+        </mxCell>
+        <mxCell id="rules" parent="1" vertex="1" value="&lt;b&gt;Правило готовности&lt;/b&gt;&lt;br/&gt;[Компонент · summarize]&lt;br/&gt;&lt;br/&gt;Проверяет состояние,&lt;br/&gt;выбирает последний осмотр." style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#e5f1f1;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="474" y="361" width="240" height="112" />
+        </mxCell>
+        <mxCell id="cat" parent="1" vertex="1" value="&lt;b&gt;catalog&lt;/b&gt;&lt;br/&gt;[Внешний контейнер]&lt;br/&gt;&lt;br/&gt;Возвращает карточку." style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#f7eddc;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="796" y="145" width="173" height="92" />
+        </mxCell>
+        <mxCell id="journal" parent="1" vertex="1" value="&lt;b&gt;journal&lt;/b&gt;&lt;br/&gt;[Внешний контейнер]&lt;br/&gt;&lt;br/&gt;Возвращает историю." style="rounded=1;whiteSpace=wrap;html=1;arcSize=9;fillColor=#f7eddc;strokeColor=#97acb6;fontColor=#192e43;fontSize=14;fontFamily=Noto Sans;">
+          <mxGeometry as="geometry" x="796" y="308" width="173" height="92" />
+        </mxCell>
+        <mxCell id="in" parent="1" edge="1" source="owner" target="handler" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=1;exitY=0.5;entryX=0;entryY=0.58;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="read" parent="1" edge="1" source="handler" target="client" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=1;exitY=0.28;entryX=0;entryY=0.63;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="456" y="255.68" />
+              <mxPoint x="456" y="234.15" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rule" parent="1" edge="1" source="handler" target="rules" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=0.55;exitY=1;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="331.7" y="417" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="catget" parent="1" edge="1" source="client" target="cat" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=1;exitY=0.35;entryX=0;entryY=0.55;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="751" y="204.75" />
+              <mxPoint x="751" y="195.6" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jourget" parent="1" edge="1" source="client" target="journal" style="endArrow=block;endFill=1;rounded=0;strokeColor=#455e70;exitX=1;exitY=0.68;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="751" y="239.4" />
+              <mxPoint x="751" y="354" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="inLabel" parent="1" vertex="1" value="GET" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="153" y="261" width="64" height="18" />
+        </mxCell>
+        <mxCell id="readLabel" parent="1" vertex="1" value="читает" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="413" y="199" width="78" height="18" />
+        </mxCell>
+        <mxCell id="ruleLabel" parent="1" vertex="1" value="карточка + история" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="338" y="392" width="133" height="18" />
+        </mxCell>
+        <mxCell id="catLabel" parent="1" vertex="1" value="HTTP" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="732" y="171" width="72" height="17" />
+        </mxCell>
+        <mxCell id="jLabel" parent="1" vertex="1" value="HTTP" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=12;fontColor=#192e43;fontStyle=0;">
+          <mxGeometry as="geometry" x="755" y="321" width="58" height="18" />
+        </mxCell>
+        <mxCell id="footer" parent="1" vertex="1" value="Результат readyForTrip равен true, когда в каталоге стоит ready и в журнале есть хотя бы одна запись." style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Noto Sans;fontSize=13;fontColor=#536675;fontStyle=0;">
+          <mxGeometry as="geometry" x="35" y="568" width="940" height="28" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
