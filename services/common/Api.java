@@ -62,6 +62,11 @@ final class Api {
     static Connection db() throws SQLException {
         return DriverManager.getConnection(System.getenv("DB_URL"), System.getenv("DB_USER"), System.getenv("DB_PASSWORD"));
     }
+    static void verifyDatabase(String query) throws SQLException {
+        try (var connection = db(); var check = connection.createStatement()) {
+            check.executeQuery(query).close();
+        }
+    }
     static Problem invalid(String field) { return new Problem(400, field, "Проверь поле " + field); }
     static Problem missing() { return new Problem(404, "", "Запись не найдена"); }
     static String[] parts(HttpExchange x) {

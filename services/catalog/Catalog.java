@@ -5,7 +5,10 @@ import java.sql.*;
 import java.util.*;
 
 public class Catalog {
-    public static void main(String[] args) throws Exception { Api.start(Catalog::handle); }
+    public static void main(String[] args) throws Exception {
+        Api.verifyDatabase("SELECT id FROM equipment LIMIT 0");
+        Api.start(Catalog::handle);
+    }
 
     static Api.Reply handle(HttpExchange x) throws Exception {
         String path = x.getRequestURI().getPath();

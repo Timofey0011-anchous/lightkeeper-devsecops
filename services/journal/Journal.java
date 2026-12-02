@@ -6,7 +6,10 @@ import java.util.*;
 
 public class Journal {
     record Entry(UUID id, UUID equipmentId, String performedOn, String operation, String note) {}
-    public static void main(String[] args) throws Exception { Api.start(Journal::handle); }
+    public static void main(String[] args) throws Exception {
+        Api.verifyDatabase("SELECT id FROM maintenance LIMIT 0");
+        Api.start(Journal::handle);
+    }
 
     static Api.Reply handle(HttpExchange x) throws Exception {
         String[] path = Api.parts(x);
