@@ -1,16 +1,16 @@
 $ docker compose up -d --wait 2>&1 | tail -n 5
  Container lightkeeper-briefing-1  Waiting
- Container lightkeeper-journal-1  Healthy
+ Container lightkeeper-db-1  Healthy
  Container lightkeeper-briefing-1  Healthy
  Container lightkeeper-catalog-1  Healthy
- Container lightkeeper-db-1  Healthy
+ Container lightkeeper-journal-1  Healthy
 
 $ docker compose ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'
-SERVICE    STATUS                        PORTS
-briefing   Up About a minute (healthy)   127.0.0.1:8186->8080/tcp
-catalog    Up About a minute (healthy)   127.0.0.1:8184->8080/tcp
-db         Up About a minute (healthy)   5432/tcp
-journal    Up About a minute (healthy)   127.0.0.1:8185->8080/tcp
+SERVICE    STATUS                    PORTS
+briefing   Up 7 seconds (healthy)    127.0.0.1:8186->8080/tcp
+catalog    Up 13 seconds (healthy)   127.0.0.1:8184->8080/tcp
+db         Up 16 seconds (healthy)   5432/tcp
+journal    Up 13 seconds (healthy)   127.0.0.1:8185->8080/tcp
 
 
 $ CARD=http://localhost:8184/api/v1/equipment
