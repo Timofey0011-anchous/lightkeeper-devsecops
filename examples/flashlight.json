@@ -1,0 +1,8 @@
+{
+  "kind": "flashlight",
+  "name": "Походный фонарь",
+  "model": "Trail-01",
+  "powerType": "18650",
+  "capacityMah": null,
+  "status": "needs_service"
+}
