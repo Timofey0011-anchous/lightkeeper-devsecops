@@ -169,7 +169,7 @@ HTTP %{http_code}' http://localhost:8186/api/v1/briefings/4262908f-eb2e-4ce9-af9
 HTTP 200
 
 $ docker compose exec -T db psql -U keeper -d lightkeeper -c 'SELECT e.id, e.model, e.status, m.performed_on, m.operation FROM equipment e JOIN maintenance m ON m.equipment_id=e.id WHERE e.id='"'"'4262908f-eb2e-4ce9-af93-ddd45935c999'"'"';'
-                  id                  |  model   | status | performed_on |       operation        
+                  id                  |  model   | status | performed_on |       operation
 --------------------------------------+----------+--------+--------------+------------------------
  4262908f-eb2e-4ce9-af93-ddd45935c999 | Trail-01 | ready  | 2026-11-25   | Проверка перед выходом
 (1 row)
@@ -261,4 +261,3 @@ HTTP 404
 
 $ docker compose exec -T db psql -U keeper -d lightkeeper -Atc 'SELECT count(*) FROM maintenance WHERE equipment_id='"'"'a66ce776-8c08-49eb-83ba-8d69b9b9330c'"'"';'
 0
-

@@ -84,4 +84,3 @@ b2b98c75-c433-412b-a535-9c60f2ce9d0a|Trail-01|ready
 $ docker volume ls --filter name=lightkeeper_db_data
 DRIVER    VOLUME NAME
 local     lightkeeper_db_data
-

@@ -17,13 +17,20 @@ x-db-client: &db-client
 services:
   db:
     image: postgres:16
+    # The postgres user must be able to read SQL even after a clone with umask 077.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        install -m 0444 /schema.sql /docker-entrypoint-initdb.d/01-lightkeeper.sql
+        exec docker-entrypoint.sh postgres
     environment:
       POSTGRES_DB: lightkeeper
       POSTGRES_USER: keeper
       POSTGRES_PASSWORD: ${DB_PASSWORD:-keeper_demo}
     volumes:
       - db_data:/var/lib/postgresql/data
-      - ./db/init.sql:/docker-entrypoint-initdb.d/01-lightkeeper.sql:ro
+      - ./db/init.sql:/schema.sql:ro
     networks: [workshop]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U keeper -d lightkeeper"]
