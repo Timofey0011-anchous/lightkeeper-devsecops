@@ -1,45 +1,165 @@
-$ docker compose build
- lightkeeper-briefing  Built
- lightkeeper-catalog  Built
- lightkeeper-journal  Built
+Проверка из чистой копии ветки final-project с новым томом PostgreSQL.
+Имя проекта для этого запуска — lightkeeper-release. Сборочный вывод сокращён до итоговых строк Compose.
+
+$ git rev-parse HEAD
+5912f4558b199fcc63880e39572ca0e9c7c44841
+
+$ export COMPOSE_PROJECT_NAME=lightkeeper-release
+$ docker compose up -d --build --wait
+ lightkeeper-release-catalog  Built
+ lightkeeper-release-journal  Built
+ lightkeeper-release-briefing  Built
+ Network lightkeeper-release_workshop  Creating
+ Network lightkeeper-release_workshop  Created
+ Volume lightkeeper-release_db_data  Creating
+ Volume lightkeeper-release_db_data  Created
+ Container lightkeeper-release-db-1  Creating
+ Container lightkeeper-release-db-1  Created
+ Container lightkeeper-release-catalog-1  Creating
+ Container lightkeeper-release-journal-1  Creating
+ Container lightkeeper-release-catalog-1  Created
+ Container lightkeeper-release-journal-1  Created
+ Container lightkeeper-release-briefing-1  Creating
+ Container lightkeeper-release-briefing-1  Created
+ Container lightkeeper-release-db-1  Starting
+ Container lightkeeper-release-db-1  Started
+ Container lightkeeper-release-db-1  Waiting
+ Container lightkeeper-release-db-1  Waiting
+ Container lightkeeper-release-db-1  Healthy
+ Container lightkeeper-release-db-1  Healthy
+ Container lightkeeper-release-catalog-1  Starting
+ Container lightkeeper-release-journal-1  Starting
+ Container lightkeeper-release-journal-1  Started
+ Container lightkeeper-release-catalog-1  Started
+ Container lightkeeper-release-journal-1  Waiting
+ Container lightkeeper-release-catalog-1  Waiting
+ Container lightkeeper-release-journal-1  Healthy
+ Container lightkeeper-release-catalog-1  Healthy
+ Container lightkeeper-release-briefing-1  Starting
+ Container lightkeeper-release-briefing-1  Started
+ Container lightkeeper-release-journal-1  Waiting
+ Container lightkeeper-release-briefing-1  Waiting
+ Container lightkeeper-release-db-1  Waiting
+ Container lightkeeper-release-catalog-1  Waiting
+ Container lightkeeper-release-journal-1  Healthy
+ Container lightkeeper-release-catalog-1  Healthy
+ Container lightkeeper-release-db-1  Healthy
+ Container lightkeeper-release-briefing-1  Healthy
+
+$ docker compose ps --format 'table {{.Service}}	{{.Status}}	{{.Ports}}'
+SERVICE    STATUS                    PORTS
+briefing   Up 5 seconds (healthy)    127.0.0.1:8186->8080/tcp
+catalog    Up 10 seconds (healthy)   127.0.0.1:8184->8080/tcp
+db         Up 14 seconds (healthy)   5432/tcp
+journal    Up 10 seconds (healthy)   127.0.0.1:8185->8080/tcp
+
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8184/api/v1/equipment
+{"items":[],"limit":20,"total":0,"offset":0}
+HTTP 200
+
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8184/api/v1/equipment -X POST -H 'Content-Type: application/json' --data-binary @examples/flashlight.json
+{"id":"ba6e4098-67b4-4db1-a303-789dee0f58d1","kind":"flashlight","name":"Походный фонарь","model":"Trail-01","powerType":"18650","capacityMah":null,"status":"needs_service"}
+HTTP 201
+
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8186/api/v1/briefings/ba6e4098-67b4-4db1-a303-789dee0f58d1
+{"equipmentId":"ba6e4098-67b4-4db1-a303-789dee0f58d1","name":"Походный фонарь","status":"needs_service","readyForTrip":false,"lastInspection":null}
+HTTP 200
+
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8185/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1/maintenance -X POST -H 'Content-Type: application/json' --data-binary @examples/inspection.json
+{"id":"ea2bf497-c56a-4f92-b2be-aee4d28e7ef1","equipmentId":"ba6e4098-67b4-4db1-a303-789dee0f58d1","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}
+HTTP 201
+
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8186/api/v1/briefings/ba6e4098-67b4-4db1-a303-789dee0f58d1
+{"equipmentId":"ba6e4098-67b4-4db1-a303-789dee0f58d1","name":"Походный фонарь","status":"needs_service","readyForTrip":false,"lastInspection":{"id":"ea2bf497-c56a-4f92-b2be-aee4d28e7ef1","equipmentId":"ba6e4098-67b4-4db1-a303-789dee0f58d1","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}}
+HTTP 200
+
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8184/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1 -X PATCH -H 'Content-Type: application/json' --data-binary @examples/ready.json
+{"id":"ba6e4098-67b4-4db1-a303-789dee0f58d1","kind":"flashlight","name":"Походный фонарь","model":"Trail-01","powerType":"18650","capacityMah":null,"status":"ready"}
+HTTP 200
+
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8186/api/v1/briefings/ba6e4098-67b4-4db1-a303-789dee0f58d1
+{"equipmentId":"ba6e4098-67b4-4db1-a303-789dee0f58d1","name":"Походный фонарь","status":"ready","readyForTrip":true,"lastInspection":{"id":"ea2bf497-c56a-4f92-b2be-aee4d28e7ef1","equipmentId":"ba6e4098-67b4-4db1-a303-789dee0f58d1","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}}
+HTTP 200
+
+$ docker compose logs --no-color --tail=12 briefing
+briefing-1  | GET http://catalog:8080/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1 -> 200
+briefing-1  | GET http://journal:8080/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1/maintenance -> 200
+briefing-1  | GET /api/v1/briefings/ba6e4098-67b4-4db1-a303-789dee0f58d1 -> 200
+briefing-1  | GET http://catalog:8080/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1 -> 200
+briefing-1  | GET http://journal:8080/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1/maintenance -> 200
+briefing-1  | GET /api/v1/briefings/ba6e4098-67b4-4db1-a303-789dee0f58d1 -> 200
+briefing-1  | GET http://catalog:8080/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1 -> 200
+briefing-1  | GET http://journal:8080/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1/maintenance -> 200
+briefing-1  | GET /api/v1/briefings/ba6e4098-67b4-4db1-a303-789dee0f58d1 -> 200
+
+$ docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}' 923e1cf112889a3a0da3c4efcaff898a9fc08bc157cffa74a7c47b1403cb03db
+lightkeeper-release_db_data
+
+$ docker compose down
+ Container lightkeeper-release-briefing-1  Stopping
+ Container lightkeeper-release-briefing-1  Stopped
+ Container lightkeeper-release-briefing-1  Removing
+ Container lightkeeper-release-briefing-1  Removed
+ Container lightkeeper-release-journal-1  Stopping
+ Container lightkeeper-release-catalog-1  Stopping
+ Container lightkeeper-release-journal-1  Stopped
+ Container lightkeeper-release-journal-1  Removing
+ Container lightkeeper-release-journal-1  Removed
+ Container lightkeeper-release-catalog-1  Stopped
+ Container lightkeeper-release-catalog-1  Removing
+ Container lightkeeper-release-catalog-1  Removed
+ Container lightkeeper-release-db-1  Stopping
+ Container lightkeeper-release-db-1  Stopped
+ Container lightkeeper-release-db-1  Removing
+ Container lightkeeper-release-db-1  Removed
+ Network lightkeeper-release_workshop  Removing
+ Network lightkeeper-release_workshop  Removed
 
 $ docker compose up -d --wait
- Network lightkeeper_workshop  Creating
- Network lightkeeper_workshop  Created
- Volume lightkeeper_db_data  Creating
- Volume lightkeeper_db_data  Created
- Container lightkeeper-db-1  Creating
- Container lightkeeper-db-1  Created
- Container lightkeeper-journal-1  Creating
- Container lightkeeper-catalog-1  Creating
- Container lightkeeper-catalog-1  Created
- Container lightkeeper-journal-1  Created
- Container lightkeeper-briefing-1  Creating
- Container lightkeeper-briefing-1  Created
- Container lightkeeper-db-1  Starting
- Container lightkeeper-db-1  Started
- Container lightkeeper-db-1  Waiting
- Container lightkeeper-db-1  Waiting
- Container lightkeeper-db-1  Healthy
- Container lightkeeper-journal-1  Starting
- Container lightkeeper-db-1  Healthy
- Container lightkeeper-catalog-1  Starting
- Container lightkeeper-catalog-1  Started
- Container lightkeeper-journal-1  Started
- Container lightkeeper-catalog-1  Waiting
- Container lightkeeper-journal-1  Waiting
- Container lightkeeper-journal-1  Healthy
- Container lightkeeper-catalog-1  Healthy
- Container lightkeeper-briefing-1  Starting
- Container lightkeeper-briefing-1  Started
- Container lightkeeper-journal-1  Waiting
- Container lightkeeper-briefing-1  Waiting
- Container lightkeeper-db-1  Waiting
- Container lightkeeper-catalog-1  Waiting
- Container lightkeeper-journal-1  Healthy
- Container lightkeeper-db-1  Healthy
- Container lightkeeper-catalog-1  Healthy
- Container lightkeeper-briefing-1  Healthy
+ Network lightkeeper-release_workshop  Creating
+ Network lightkeeper-release_workshop  Created
+ Container lightkeeper-release-db-1  Creating
+ Container lightkeeper-release-db-1  Created
+ Container lightkeeper-release-catalog-1  Creating
+ Container lightkeeper-release-journal-1  Creating
+ Container lightkeeper-release-catalog-1  Created
+ Container lightkeeper-release-journal-1  Created
+ Container lightkeeper-release-briefing-1  Creating
+ Container lightkeeper-release-briefing-1  Created
+ Container lightkeeper-release-db-1  Starting
+ Container lightkeeper-release-db-1  Started
+ Container lightkeeper-release-db-1  Waiting
+ Container lightkeeper-release-db-1  Waiting
+ Container lightkeeper-release-db-1  Healthy
+ Container lightkeeper-release-journal-1  Starting
+ Container lightkeeper-release-db-1  Healthy
+ Container lightkeeper-release-catalog-1  Starting
+ Container lightkeeper-release-journal-1  Started
+ Container lightkeeper-release-catalog-1  Started
+ Container lightkeeper-release-journal-1  Waiting
+ Container lightkeeper-release-catalog-1  Waiting
+ Container lightkeeper-release-catalog-1  Healthy
+ Container lightkeeper-release-journal-1  Healthy
+ Container lightkeeper-release-briefing-1  Starting
+ Container lightkeeper-release-briefing-1  Started
+ Container lightkeeper-release-catalog-1  Waiting
+ Container lightkeeper-release-journal-1  Waiting
+ Container lightkeeper-release-briefing-1  Waiting
+ Container lightkeeper-release-db-1  Waiting
+ Container lightkeeper-release-db-1  Healthy
+ Container lightkeeper-release-journal-1  Healthy
+ Container lightkeeper-release-catalog-1  Healthy
+ Container lightkeeper-release-briefing-1  Healthy
+
+$ docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}' a64be34c2bbe10ea772edc5bf4fb59f37e4d5c05140cfa3880e4e1b4ed8f974a
+lightkeeper-release_db_data
 
 $ docker compose ps --format 'table {{.Service}}	{{.Status}}	{{.Ports}}'
 SERVICE    STATUS                    PORTS
@@ -48,216 +168,101 @@ catalog    Up 11 seconds (healthy)   127.0.0.1:8184->8080/tcp
 db         Up 15 seconds (healthy)   5432/tcp
 journal    Up 11 seconds (healthy)   127.0.0.1:8185->8080/tcp
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8184/api/v1/equipment
-{"items":[],"limit":20,"total":0,"offset":0}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8186/api/v1/briefings/ba6e4098-67b4-4db1-a303-789dee0f58d1
+{"equipmentId":"ba6e4098-67b4-4db1-a303-789dee0f58d1","name":"Походный фонарь","status":"ready","readyForTrip":true,"lastInspection":{"id":"ea2bf497-c56a-4f92-b2be-aee4d28e7ef1","equipmentId":"ba6e4098-67b4-4db1-a303-789dee0f58d1","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}}
 HTTP 200
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8184/api/v1/equipment -X POST -H 'Content-Type: application/json' --data-binary @examples/flashlight.json
-{"id":"4262908f-eb2e-4ce9-af93-ddd45935c999","kind":"flashlight","name":"Походный фонарь","model":"Trail-01","powerType":"18650","capacityMah":null,"status":"needs_service"}
-HTTP 201
-
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8186/api/v1/briefings/4262908f-eb2e-4ce9-af93-ddd45935c999
-{"equipmentId":"4262908f-eb2e-4ce9-af93-ddd45935c999","name":"Походный фонарь","status":"needs_service","readyForTrip":false,"lastInspection":null}
-HTTP 200
-
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8185/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999/maintenance -X POST -H 'Content-Type: application/json' --data-binary @examples/inspection.json
-{"id":"be493734-3cce-4dcd-b2b2-6a4cdbccd907","equipmentId":"4262908f-eb2e-4ce9-af93-ddd45935c999","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}
-HTTP 201
-
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8186/api/v1/briefings/4262908f-eb2e-4ce9-af93-ddd45935c999
-{"equipmentId":"4262908f-eb2e-4ce9-af93-ddd45935c999","name":"Походный фонарь","status":"needs_service","readyForTrip":false,"lastInspection":{"id":"be493734-3cce-4dcd-b2b2-6a4cdbccd907","equipmentId":"4262908f-eb2e-4ce9-af93-ddd45935c999","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}}
-HTTP 200
-
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8184/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999 -X PATCH -H 'Content-Type: application/json' --data-binary @examples/ready.json
-{"id":"4262908f-eb2e-4ce9-af93-ddd45935c999","kind":"flashlight","name":"Походный фонарь","model":"Trail-01","powerType":"18650","capacityMah":null,"status":"ready"}
-HTTP 200
-
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8186/api/v1/briefings/4262908f-eb2e-4ce9-af93-ddd45935c999
-{"equipmentId":"4262908f-eb2e-4ce9-af93-ddd45935c999","name":"Походный фонарь","status":"ready","readyForTrip":true,"lastInspection":{"id":"be493734-3cce-4dcd-b2b2-6a4cdbccd907","equipmentId":"4262908f-eb2e-4ce9-af93-ddd45935c999","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}}
-HTTP 200
-
-$ docker compose logs --no-color --tail=12 briefing
-briefing-1  | GET http://catalog:8080/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999 -> 200
-briefing-1  | GET http://journal:8080/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999/maintenance -> 200
-briefing-1  | GET /api/v1/briefings/4262908f-eb2e-4ce9-af93-ddd45935c999 -> 200
-briefing-1  | GET http://catalog:8080/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999 -> 200
-briefing-1  | GET http://journal:8080/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999/maintenance -> 200
-briefing-1  | GET /api/v1/briefings/4262908f-eb2e-4ce9-af93-ddd45935c999 -> 200
-briefing-1  | GET http://catalog:8080/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999 -> 200
-briefing-1  | GET http://journal:8080/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999/maintenance -> 200
-briefing-1  | GET /api/v1/briefings/4262908f-eb2e-4ce9-af93-ddd45935c999 -> 200
-
-$ docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}' 08c7e64741ef9278403d2f297c68112c9a37d95dcb956c0ff00b0bcacaa3f5e1
-lightkeeper_db_data
-
-$ docker compose down
- Container lightkeeper-briefing-1  Stopping
- Container lightkeeper-briefing-1  Stopped
- Container lightkeeper-briefing-1  Removing
- Container lightkeeper-briefing-1  Removed
- Container lightkeeper-catalog-1  Stopping
- Container lightkeeper-journal-1  Stopping
- Container lightkeeper-catalog-1  Stopped
- Container lightkeeper-catalog-1  Removing
- Container lightkeeper-catalog-1  Removed
- Container lightkeeper-journal-1  Stopped
- Container lightkeeper-journal-1  Removing
- Container lightkeeper-journal-1  Removed
- Container lightkeeper-db-1  Stopping
- Container lightkeeper-db-1  Stopped
- Container lightkeeper-db-1  Removing
- Container lightkeeper-db-1  Removed
- Network lightkeeper_workshop  Removing
- Network lightkeeper_workshop  Removed
-
-$ docker compose up -d --wait
- Network lightkeeper_workshop  Creating
- Network lightkeeper_workshop  Created
- Container lightkeeper-db-1  Creating
- Container lightkeeper-db-1  Created
- Container lightkeeper-journal-1  Creating
- Container lightkeeper-catalog-1  Creating
- Container lightkeeper-journal-1  Created
- Container lightkeeper-catalog-1  Created
- Container lightkeeper-briefing-1  Creating
- Container lightkeeper-briefing-1  Created
- Container lightkeeper-db-1  Starting
- Container lightkeeper-db-1  Started
- Container lightkeeper-db-1  Waiting
- Container lightkeeper-db-1  Waiting
- Container lightkeeper-db-1  Healthy
- Container lightkeeper-catalog-1  Starting
- Container lightkeeper-db-1  Healthy
- Container lightkeeper-journal-1  Starting
- Container lightkeeper-journal-1  Started
- Container lightkeeper-catalog-1  Started
- Container lightkeeper-catalog-1  Waiting
- Container lightkeeper-journal-1  Waiting
- Container lightkeeper-catalog-1  Healthy
- Container lightkeeper-journal-1  Healthy
- Container lightkeeper-briefing-1  Starting
- Container lightkeeper-briefing-1  Started
- Container lightkeeper-db-1  Waiting
- Container lightkeeper-catalog-1  Waiting
- Container lightkeeper-journal-1  Waiting
- Container lightkeeper-briefing-1  Waiting
- Container lightkeeper-journal-1  Healthy
- Container lightkeeper-catalog-1  Healthy
- Container lightkeeper-db-1  Healthy
- Container lightkeeper-briefing-1  Healthy
-
-$ docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}' a0f9527b4c5ca4047e3f8602ba17116fe6b36fc40519211ca922e78cff1cb15b
-lightkeeper_db_data
-
-$ docker compose ps --format 'table {{.Service}}	{{.Status}}	{{.Ports}}'
-SERVICE    STATUS                    PORTS
-briefing   Up 5 seconds (healthy)    127.0.0.1:8186->8080/tcp
-catalog    Up 11 seconds (healthy)   127.0.0.1:8184->8080/tcp
-db         Up 14 seconds (healthy)   5432/tcp
-journal    Up 11 seconds (healthy)   127.0.0.1:8185->8080/tcp
-
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8186/api/v1/briefings/4262908f-eb2e-4ce9-af93-ddd45935c999
-{"equipmentId":"4262908f-eb2e-4ce9-af93-ddd45935c999","name":"Походный фонарь","status":"ready","readyForTrip":true,"lastInspection":{"id":"be493734-3cce-4dcd-b2b2-6a4cdbccd907","equipmentId":"4262908f-eb2e-4ce9-af93-ddd45935c999","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}}
-HTTP 200
-
-$ docker compose exec -T db psql -U keeper -d lightkeeper -c 'SELECT e.id, e.model, e.status, m.performed_on, m.operation FROM equipment e JOIN maintenance m ON m.equipment_id=e.id WHERE e.id='"'"'4262908f-eb2e-4ce9-af93-ddd45935c999'"'"';'
+$ docker compose exec -T db psql -U keeper -d lightkeeper -c 'SELECT e.id, e.model, e.status, m.performed_on, m.operation FROM equipment e JOIN maintenance m ON m.equipment_id=e.id WHERE e.id='"'"'ba6e4098-67b4-4db1-a303-789dee0f58d1'"'"';'
                   id                  |  model   | status | performed_on |       operation
 --------------------------------------+----------+--------+--------------+------------------------
- 4262908f-eb2e-4ce9-af93-ddd45935c999 | Trail-01 | ready  | 2026-11-25   | Проверка перед выходом
+ ba6e4098-67b4-4db1-a303-789dee0f58d1 | Trail-01 | ready  | 2026-11-25   | Проверка перед выходом
 (1 row)
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8185/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999/maintenance/be493734-3cce-4dcd-b2b2-6a4cdbccd907
-{"id":"be493734-3cce-4dcd-b2b2-6a4cdbccd907","equipmentId":"4262908f-eb2e-4ce9-af93-ddd45935c999","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8185/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1/maintenance/ea2bf497-c56a-4f92-b2be-aee4d28e7ef1
+{"id":"ea2bf497-c56a-4f92-b2be-aee4d28e7ef1","equipmentId":"ba6e4098-67b4-4db1-a303-789dee0f58d1","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}
 HTTP 200
 
-$ curl -sS --max-time 10 -w '
+$ curl -sS --max-time 30 -w '
 HTTP %{http_code}' http://localhost:8184/api/v1/equipment/xxx
-{"error":"validation_error","details":{"id":"Проверь поле id"},"message":"Проверь поле id"}
+{"message":"Проверь поле id","error":"validation_error","details":{"id":"Проверь поле id"}}
 HTTP 400
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8186/api/v1/briefings/8335808c-b2aa-41f0-a191-5ff5b460e62c
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8186/api/v1/briefings/319edd55-ab62-4358-b1a2-c188a581a1b8
 {"message":"Запись не найдена","error":"not_found","details":{}}
 HTTP 404
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8185/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999/maintenance -X POST -H 'Content-Type: application/json' --data-binary '{"performedOn": "2026-02-31", "operation": "Тест даты"}'
-{"message":"Проверь поле performedOn","details":{"performedOn":"Проверь поле performedOn"},"error":"validation_error"}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8185/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1/maintenance -X POST -H 'Content-Type: application/json' --data-binary '{"performedOn": "2026-02-31", "operation": "Тест даты"}'
+{"error":"validation_error","message":"Проверь поле performedOn","details":{"performedOn":"Проверь поле performedOn"}}
 HTTP 400
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8184/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999 -X PATCH -H 'Content-Type: application/json' --data-binary '{"status": "ok"}'
-{"error":"validation_error","details":{"status":"Проверь поле status"},"message":"Проверь поле status"}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8184/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1 -X PATCH -H 'Content-Type: application/json' --data-binary '{"status": "ok"}'
+{"message":"Проверь поле status","error":"validation_error","details":{"status":"Проверь поле status"}}
 HTTP 400
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8184/api/v1/equipment/4262908f-eb2e-4ce9-af93-ddd45935c999
-{"id":"4262908f-eb2e-4ce9-af93-ddd45935c999","kind":"flashlight","name":"Походный фонарь","model":"Trail-01","powerType":"18650","capacityMah":null,"status":"ready"}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8184/api/v1/equipment/ba6e4098-67b4-4db1-a303-789dee0f58d1
+{"id":"ba6e4098-67b4-4db1-a303-789dee0f58d1","kind":"flashlight","name":"Походный фонарь","model":"Trail-01","powerType":"18650","capacityMah":null,"status":"ready"}
 HTTP 200
 
-$ curl -sS --max-time 10 -w '
+$ curl -sS --max-time 30 -w '
 HTTP %{http_code}' http://localhost:8184/api/v1/equipment -X POST -H 'Content-Type: application/json' --data-binary @data/create-equipment.json
-{"id":"a66ce776-8c08-49eb-83ba-8d69b9b9330c","kind":"battery","name":"Запасной аккумулятор","model":"Cell-01","powerType":"18650","capacityMah":3000,"status":"needs_service"}
+{"id":"8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4","kind":"battery","name":"Запасной аккумулятор","model":"Cell-01","powerType":"18650","capacityMah":3000,"status":"needs_service"}
 HTTP 201
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8184/api/v1/equipment/a66ce776-8c08-49eb-83ba-8d69b9b9330c -X PATCH -H 'Content-Type: application/json' --data-binary @examples/ready.json
-{"id":"a66ce776-8c08-49eb-83ba-8d69b9b9330c","kind":"battery","name":"Запасной аккумулятор","model":"Cell-01","powerType":"18650","capacityMah":3000,"status":"ready"}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8184/api/v1/equipment/8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4 -X PATCH -H 'Content-Type: application/json' --data-binary @examples/ready.json
+{"id":"8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4","kind":"battery","name":"Запасной аккумулятор","model":"Cell-01","powerType":"18650","capacityMah":3000,"status":"ready"}
 HTTP 200
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8186/api/v1/briefings/a66ce776-8c08-49eb-83ba-8d69b9b9330c
-{"equipmentId":"a66ce776-8c08-49eb-83ba-8d69b9b9330c","name":"Запасной аккумулятор","status":"ready","readyForTrip":false,"lastInspection":null}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8186/api/v1/briefings/8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4
+{"equipmentId":"8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4","name":"Запасной аккумулятор","status":"ready","readyForTrip":false,"lastInspection":null}
 HTTP 200
 
-$ curl -sS --max-time 10 -w '
+$ curl -sS --max-time 30 -w '
 HTTP %{http_code}' 'http://localhost:8184/api/v1/equipment?kind=battery&status=ready&limit=1&offset=0'
-{"limit":1,"total":1,"offset":0,"items":[{"id":"a66ce776-8c08-49eb-83ba-8d69b9b9330c","kind":"battery","name":"Запасной аккумулятор","model":"Cell-01","powerType":"18650","capacityMah":3000,"status":"ready"}]}
+{"items":[{"id":"8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4","kind":"battery","name":"Запасной аккумулятор","model":"Cell-01","powerType":"18650","capacityMah":3000,"status":"ready"}],"limit":1,"total":1,"offset":0}
 HTTP 200
 
-$ curl -sS --max-time 10 -w '
+$ curl -sS --max-time 30 -w '
 HTTP %{http_code}' 'http://localhost:8184/api/v1/equipment?limit=101'
-{"error":"validation_error","details":{"limit":"Проверь поле limit"},"message":"Проверь поле limit"}
+{"message":"Проверь поле limit","error":"validation_error","details":{"limit":"Проверь поле limit"}}
 HTTP 400
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8184/api/v1/equipment/a66ce776-8c08-49eb-83ba-8d69b9b9330c -X PATCH -H 'Content-Type: application/json' --data-binary '{"status": "retired"}'
-{"id":"a66ce776-8c08-49eb-83ba-8d69b9b9330c","kind":"battery","name":"Запасной аккумулятор","model":"Cell-01","powerType":"18650","capacityMah":3000,"status":"retired"}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8184/api/v1/equipment/8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4 -X PATCH -H 'Content-Type: application/json' --data-binary '{"status": "retired"}'
+{"id":"8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4","kind":"battery","name":"Запасной аккумулятор","model":"Cell-01","powerType":"18650","capacityMah":3000,"status":"retired"}
 HTTP 200
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8185/api/v1/equipment/a66ce776-8c08-49eb-83ba-8d69b9b9330c/maintenance -X POST -H 'Content-Type: application/json' --data-binary @examples/inspection.json
-{"id":"1ddfdf68-c1ce-468c-9d00-89acc73dd3d4","equipmentId":"a66ce776-8c08-49eb-83ba-8d69b9b9330c","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8185/api/v1/equipment/8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4/maintenance -X POST -H 'Content-Type: application/json' --data-binary @examples/inspection.json
+{"id":"17363b10-e097-43b3-b9af-4c44d2b7354a","equipmentId":"8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}
 HTTP 201
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8186/api/v1/briefings/a66ce776-8c08-49eb-83ba-8d69b9b9330c
-{"equipmentId":"a66ce776-8c08-49eb-83ba-8d69b9b9330c","name":"Запасной аккумулятор","status":"retired","readyForTrip":false,"lastInspection":{"id":"1ddfdf68-c1ce-468c-9d00-89acc73dd3d4","equipmentId":"a66ce776-8c08-49eb-83ba-8d69b9b9330c","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8186/api/v1/briefings/8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4
+{"equipmentId":"8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4","name":"Запасной аккумулятор","status":"retired","readyForTrip":false,"lastInspection":{"id":"17363b10-e097-43b3-b9af-4c44d2b7354a","equipmentId":"8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4","performedOn":"2026-11-25","operation":"Проверка перед выходом","note":"Свет ровный, кнопка работает"}}
 HTTP 200
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8184/api/v1/equipment/a66ce776-8c08-49eb-83ba-8d69b9b9330c -X DELETE
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8184/api/v1/equipment/8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4 -X DELETE
 
 HTTP 204
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8185/api/v1/equipment/a66ce776-8c08-49eb-83ba-8d69b9b9330c/maintenance
-{"message":"Запись не найдена","details":{},"error":"not_found"}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8185/api/v1/equipment/8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4/maintenance
+{"error":"not_found","message":"Запись не найдена","details":{}}
 HTTP 404
 
-$ curl -sS --max-time 10 -w '
-HTTP %{http_code}' http://localhost:8185/api/v1/equipment/a66ce776-8c08-49eb-83ba-8d69b9b9330c/maintenance -X POST -H 'Content-Type: application/json' --data-binary @examples/inspection.json
-{"message":"Запись не найдена","details":{},"error":"not_found"}
+$ curl -sS --max-time 30 -w '
+HTTP %{http_code}' http://localhost:8185/api/v1/equipment/8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4/maintenance -X POST -H 'Content-Type: application/json' --data-binary @examples/inspection.json
+{"error":"not_found","message":"Запись не найдена","details":{}}
 HTTP 404
 
-$ docker compose exec -T db psql -U keeper -d lightkeeper -Atc 'SELECT count(*) FROM maintenance WHERE equipment_id='"'"'a66ce776-8c08-49eb-83ba-8d69b9b9330c'"'"';'
+$ docker compose exec -T db psql -U keeper -d lightkeeper -Atc 'SELECT count(*) FROM maintenance WHERE equipment_id='"'"'8bad5d0e-3dc8-42ec-a9ea-5ac085b04cc4'"'"';'
 0
