@@ -1,0 +1,72 @@
+name: lightkeeper
+
+x-java: &java
+  networks: [workshop]
+  healthcheck:
+    test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+    interval: 3s
+    timeout: 3s
+    retries: 20
+    start_period: 5s
+
+x-db-client: &db-client
+  DB_URL: jdbc:postgresql://db:5432/lightkeeper
+  DB_USER: keeper
+  DB_PASSWORD: ${DB_PASSWORD:-keeper_demo}
+
+services:
+  db:
+    image: postgres:16
+    # The postgres user must be able to read SQL even after a clone with umask 077.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        install -m 0444 /schema.sql /docker-entrypoint-initdb.d/01-lightkeeper.sql
+        exec docker-entrypoint.sh postgres
+    environment:
+      POSTGRES_DB: lightkeeper
+      POSTGRES_USER: keeper
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-keeper_demo}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init.sql:/schema.sql:ro
+    networks: [workshop]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U keeper -d lightkeeper"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  catalog:
+    <<: *java
+    build: {context: ., dockerfile: services/catalog/Dockerfile}
+    environment: *db-client
+    ports: ["127.0.0.1:${CATALOG_PORT:-8184}:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+
+  journal:
+    <<: *java
+    build: {context: ., dockerfile: services/journal/Dockerfile}
+    environment: *db-client
+    ports: ["127.0.0.1:${JOURNAL_PORT:-8185}:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+
+  briefing:
+    <<: *java
+    build: {context: ., dockerfile: services/briefing/Dockerfile}
+    environment:
+      CATALOG_URL: http://catalog:8080
+      JOURNAL_URL: http://journal:8080
+    ports: ["127.0.0.1:${BRIEFING_PORT:-8186}:8080"]
+    depends_on:
+      catalog: {condition: service_healthy}
+      journal: {condition: service_healthy}
+
+networks:
+  workshop:
+
+volumes:
+  db_data:
